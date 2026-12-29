@@ -13,7 +13,7 @@ if not API_KEY:
     raise ValueError("TAVILY Key is missing")
 
 search_tool = TavilySearch(
-    max_result=5,
+    max_results=5,
     topic="general",
     # include_answer=False,
     # include_raw_content=False,
@@ -39,3 +39,5 @@ def web_search(query:str) -> str:
     results = search_tool.invoke({"query":query})
 
     return json.dumps(results,indent=2)
+
+

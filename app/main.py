@@ -1,29 +1,44 @@
-from app.core.llm import get_llm
-from app.tools.search import web_search
+from app.agent.graph import research_graph
 
 
-def test_llm():
-    print("\n========== OLLAMA TEST ==========")
+def run_research():
+    print("\n========== AI RESEARCH AGENT ==========")
 
-    llm = get_llm()
+    topic = input("\nEnter your research topic: ").strip()
 
-    response = llm.invoke(
-        "Explain Agentic AI in three simple sentences."
-    )
+    if not topic:
+        print("Error: Research topic cannot be empty.")
+        return
 
-    print(response.content)
+    # Initialize research state
+    initial_state = {
+        "topic": topic,
+        "search_queries": [],
+        "search_results": [],
+        "analysis": "",
+        "is_sufficient": False,
+        "search_count": 0,
+        "final_report": ""
+    }
 
+    print("\nResearch started...")
 
-def test_search():
-    print("\n========== TAVILY SEARCH TEST ==========")
+    try:
+        result = research_graph.invoke(
+            initial_state,
+            config={"recursion_limit": 30}
+        )
 
-    results = web_search.invoke({
-        "query": "Latest developments in Agentic AI"
-    })
+        print("\n========== FINAL RESEARCH REPORT ==========\n")
+        print(result["final_report"])
 
-    print(results)
+        print("\n========== RESEARCH SUMMARY ==========")
+        print(f"Total search rounds: {result['search_count']}")
+        print(f"Total sources collected: {len(result['search_results'])}")
+
+    except Exception as e:
+        print(f"\nResearch failed: {e}")
 
 
 if __name__ == "__main__":
-    test_llm()
-    test_search()
+    run_research()

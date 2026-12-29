@@ -4,17 +4,26 @@ from langchain_ollama import ChatOllama
 
 load_dotenv()
 
-MODEL_NAME = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
-OLLAMA_BASE_URL = os.getenv(
-    "OLLAMA_BASE_URL",
-    "http://localhost:11434"
+MODEL_NAME = os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
+OPENROUTER_BASE_URL = os.getenv(
+    "OPENROUTER_BASE_URL",
+    "https://openrouter.ai/api/v1/responses"
 )
-
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
 def get_llm():
+    if not OPENROUTER_API_KEY:
+        raise ValueError("OPENROUTER_API_KEY is missing from .env")
+
     return ChatOllama(
         model=MODEL_NAME,
-        base_url=OLLAMA_BASE_URL,
+        base_url=OPENROUTER_BASE_URL,
+        client_kwargs={
+            "headers": {
+                "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+                "Content-Type": "application/json",
+            }
+        },
         temperature=0,
-        num_predict=512,
+        num_predict=1024,
     )
