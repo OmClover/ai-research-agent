@@ -1,10 +1,11 @@
 import os
 from dotenv import load_dotenv
-from langchain_ollama import ChatOllama
+from langchain_openrouter import ChatOpenRouter
+import requests
 
 load_dotenv()
 
-MODEL_NAME = os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
+MODEL_NAME = os.getenv("OPENROUTER_MODEL", "nemotron-3.5-super-vl:free")
 OPENROUTER_BASE_URL = os.getenv(
     "OPENROUTER_BASE_URL",
     "https://openrouter.ai/api/v1/responses"
@@ -12,18 +13,21 @@ OPENROUTER_BASE_URL = os.getenv(
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
 def get_llm():
-    if not OPENROUTER_API_KEY:
+    api_key = os.getenv("OPENROUTER_API_KEY")
+
+    model_name = os.getenv(
+        "OPENROUTER_MODEL",
+        "nemotron-3.5-super-vl:free"
+    )
+
+    if not api_key:
         raise ValueError("OPENROUTER_API_KEY is missing from .env")
 
-    return ChatOllama(
-        model=MODEL_NAME,
-        base_url=OPENROUTER_BASE_URL,
-        client_kwargs={
-            "headers": {
-                "Authorization": f"Bearer {OPENROUTER_API_KEY}",
-                "Content-Type": "application/json",
-            }
-        },
+    return ChatOpenRouter(
+        model=model_name,
+        api_key=api_key,
         temperature=0,
-        num_predict=1024,
+        max_tokens=10240,
+        max_retries=2,
+        app_title="AI Research Agent"
     )
